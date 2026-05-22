@@ -1,0 +1,209 @@
+{
+  "name": "Mail Sumarizer",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {}
+          ]
+        },
+        "filters": {
+          "readStatus": "unread"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.microsoftOutlookTrigger",
+      "typeVersion": 1,
+      "position": [
+        32,
+        16
+      ],
+      "id": "0d822d4b-3910-4d3a-9078-e564a7f5ca8f",
+      "name": "Microsoft Outlook Trigger",
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "zBA139IzULGFXLkb",
+          "name": "Microsoft Outlook account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Sumarize the following email content. Subject:  {{ $json.subject }}, Body: {{ $json.bodyPreview }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a intelligent assistent and you task is to sumarize emails content in to consise bullet points with at mos 5 works each.. Use the following JSON format:\n\n{\n\"subject\": \"subject-here\",\n\"bullets:\": \"bullets\"\n}\n\nDont use any greeting or non strictly required text."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        224,
+        16
+      ],
+      "id": "9da7ebc5-a161-48fb-b6d3-64a08cf5d7b2",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        224,
+        208
+      ],
+      "id": "b6fa1d20-989b-46ca-9002-017a875a32a4",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "1DVn4G056fDr1vjg",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "erinaldo.sds@gmail.com",
+        "subject": "={{ $json.output.subject }}",
+        "message": "={{ $json.output['bullets:'] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        560,
+        16
+      ],
+      "id": "07c4a38c-5ebc-4f99-88f0-5b5e85974115",
+      "name": "Send a message",
+      "webhookId": "b5ded3fd-cbce-48c2-8b57-79f3985e58f5",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "CEYE20JCPSNhGIwK",
+          "name": "Gmail account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\"subject\": \"subject-here\",\n\"bullets:\": \"bullets\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        368,
+        208
+      ],
+      "id": "08405138-14f4-476d-9183-ebcbcc2c6182",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "messageId": {
+          "__rl": true,
+          "value": "={{ $('Microsoft Outlook Trigger').item.json.id }}",
+          "mode": "id"
+        },
+        "updateFields": {
+          "isRead": true
+        }
+      },
+      "type": "n8n-nodes-base.microsoftOutlook",
+      "typeVersion": 2,
+      "position": [
+        768,
+        16
+      ],
+      "id": "d71e3cd0-d10f-47e8-976f-55ea4ab9f54b",
+      "name": "Update a message",
+      "webhookId": "86016024-0cf2-4060-8ded-45d8efb0ea2e",
+      "credentials": {
+        "microsoftOutlookOAuth2Api": {
+          "id": "zBA139IzULGFXLkb",
+          "name": "Microsoft Outlook account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Microsoft Outlook Trigger": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        [
+          {
+            "node": "Update a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "15ecc020-4f51-4be0-83ae-9148768449a7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a694e6547c35cb0bce3b2dbbe4b6cca90523803cfb0cb3dbd6aa25501ee746b0"
+  },
+  "id": "3gM4DMVh1IyXYUnn",
+  "tags": []
+}

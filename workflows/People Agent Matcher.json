@@ -1,0 +1,299 @@
+{
+  "name": "People Agent Matcher",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -224,
+        0
+      ],
+      "id": "6aac8385-9aa2-45ba-968a-eab88f7e7d74",
+      "name": "When chat message received",
+      "webhookId": "d37ce771-fdb5-470d-ad59-aae561b69410"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5",
+          "mode": "list",
+          "cachedResultName": "gpt-5"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        480,
+        384
+      ],
+      "id": "48790831-f1c8-4dbc-b761-b310c5862a9b",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a relationship assistent. You task is to match people with each other so they can build any relationsho they want. To do that, you must get from the data table the registers which have AT LEAST ONE OF the following tags: {{ $json.output.tags }}\n\nFor each register, do the following:\nBuild a polite and really short introducement and output the data in a well formatted human readable single line of text. Dont expose the data table technical details like comun names.",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        384,
+        0
+      ],
+      "id": "7e53a139-0853-4869-9d31-7e6a3332d309",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        480,
+        208
+      ],
+      "id": "36fbdfba-2de8-4663-976f-85f0be2a54b3",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "juIvTkt2u9OLPyyr",
+          "mode": "list",
+          "cachedResultName": "Q&A",
+          "cachedResultUrl": "/projects/D0hVY3CwFF1RGM6G/datatables/juIvTkt2u9OLPyyr"
+        },
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "tags",
+              "condition": "ilike",
+              "keyValue": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('conditions0_Value', `Find register which have AT LEAST ONE of the following tags, make sure to use case-insentitive queries.`, 'string') }}"
+            }
+          ]
+        },
+        "returnAll": true
+      },
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1,
+      "position": [
+        640,
+        192
+      ],
+      "id": "f6ea0bd5-a103-4ae8-aa80-4a0a1824aca3",
+      "name": "Q&A Tagged Messages"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-5",
+          "mode": "list",
+          "cachedResultName": "gpt-5"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        48,
+        384
+      ],
+      "id": "4acc2bac-7d15-446b-8f32-58ee2ad5aaba",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "xiaVblRJjZr2NyUM",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Analyze the following message and output relevant tags using te JSON format.\nOutput structure:\n{\n  \"tags\": [\"tag1\", \"tag2\", \"tagN\"]\n\n}\n\nHere's the message: {{ $json.chatInput }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a content tagging expert in a social media workplace. Your task is to tag messages with relevant tags to allow people to match each other and build any kind of relationship they want. It must be 2 to 5 tags at most. \n\nOut put example:\nfamily, married, Argentina, Male, friendship"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        0,
+        0
+      ],
+      "id": "0328ac42-608f-4ea9-9f81-5cda4e9cd4d4",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"tags\" : []\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        144,
+        208
+      ],
+      "id": "ee2e729c-0976-42ff-bc69-07f5cd5bda64",
+      "name": "Structured Output Parser"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        336,
+        208
+      ],
+      "id": "c225d69c-8a2b-4108-a64c-5afccd833ca1",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "1DVn4G056fDr1vjg",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        -64,
+        208
+      ],
+      "id": "2e22c11e-5169-4bc1-97d6-da177979d470",
+      "name": "Groq Chat Model1",
+      "credentials": {
+        "groqApi": {
+          "id": "1DVn4G056fDr1vjg",
+          "name": "Groq account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Q&A Tagged Messages": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        []
+      ]
+    },
+    "Structured Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "fe4da71d-b578-4998-9b07-888cb7165c10",
+  "meta": {
+    "instanceId": "a694e6547c35cb0bce3b2dbbe4b6cca90523803cfb0cb3dbd6aa25501ee746b0"
+  },
+  "id": "FRGSJmGoUWUR0WQo",
+  "tags": []
+}
